@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Financial Close Orchestrator</title>
+    <style>
+        body {
+            font-family: "Segoe UI", sans-serif;
+            background: #0f172a;
+            color: #f8fafc;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        header {
+            width: 100%;
+            padding: 24px;
+            background: #0b1120;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.4);
+            text-align: center;
+        }
+        main {
+            width: min(1100px, 90%);
+            margin-top: 32px;
+            background: #1e293b;
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 20px 40px rgba(15,23,42,0.6);
+        }
+        button {
+            border: none;
+            border-radius: 999px;
+            padding: 14px 28px;
+            background: linear-gradient(135deg, #06b6d4, #3b82f6);
+            color: #0f172a;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(59,130,246,0.35);
+        }
+        .status {
+            margin-top: 24px;
+            padding: 16px;
+            background: rgba(15,23,42,0.9);
+            border-radius: 12px;
+            border: 1px solid rgba(148,163,184,0.3);
+            white-space: pre-wrap;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .insight {
+            margin-top: 16px;
+            padding: 20px;
+            border-radius: 12px;
+            background: rgba(14,165,233,0.08);
+            border: 1px solid rgba(14,165,233,0.3);
+        }
+        .meta {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+        }
+        .meta span {
+            background: rgba(148,163,184,0.15);
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Financial Close Orchestrator</h1>
+        <p>Agentic control room for autonomous month-end close</p>
+    </header>
+    <main>
+        <div class="meta">
+            <span id="status-pill">Status: idle</span>
+            <span>Docs: <a href="/docs" target="_blank">Open Swagger</a></span>
+        </div>
+        <p>Trigger the close playbook and watch agents upload evidence, reconciliations, and narratives in real time.</p>
+        <button id="run-btn">Run Orchestration</button>
+        <div class="insight" id="insight">Narrative will appear here.</div>
+        <div class="status" id="status-box">Awaiting run...</div>
+    </main>
+
+    <script>
+        const runBtn = document.getElementById('run-btn');
+        const statusBox = document.getElementById('status-box');
+        const insightBox = document.getElementById('insight');
+        const statusPill = document.getElementById('status-pill');
+
+        runBtn.addEventListener('click', async () => {
+            runBtn.disabled = true;
+            statusPill.textContent = 'Status: running';
+            statusBox.textContent = 'Running playbook...';
+            insightBox.textContent = 'Waiting for narrative insights...';
+            try {
+                const response = await fetch('/orchestrations/run', { method: 'POST' });
+                if (!response.ok) {
+                    throw new Error(`Failed with status ${response.status}`);
+                }
+                const data = await response.json();
+                const lines = Object.values(data.tasks)
+                    .map(task => `[${task.status.toUpperCase()}] ${task.id} – ${task.name}`)
+                    .join('\n');
+                statusBox.textContent = lines;
+                insightBox.textContent = data.context?.narrative || 'Narrative unavailable';
+                statusPill.textContent = 'Status: completed';
+            } catch (error) {
+                statusBox.textContent = `Error: ${error.message}`;
+                statusPill.textContent = 'Status: error';
+            } finally {
+                runBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

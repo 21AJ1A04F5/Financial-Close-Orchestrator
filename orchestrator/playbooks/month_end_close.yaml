@@ -1,0 +1,60 @@
+meta:
+  name: Month End Close
+  period: "2024-09"
+tasks:
+  - id: import_gl
+    name: Import General Ledger
+    description: Pull trial balance snapshot from ERP for the period.
+    owner: DataOps
+    role: connector
+    tags: [erp, ingestion]
+    depends_on: []
+    sla_hours: 2
+  - id: ingest_bank
+    name: Ingest Bank Statements
+    description: Retrieve bank feeds for primary operating accounts.
+    owner: Treasury
+    role: connector
+    tags: [bank, ingestion]
+    depends_on: []
+    sla_hours: 2
+  - id: variance_scan
+    name: Variance Scan
+    description: Compare current period vs prior month and forecast.
+    owner: Controller
+    role: validation
+    tags: [analytics]
+    depends_on: [import_gl]
+    sla_hours: 4
+  - id: intercompany_tieout
+    name: Intercompany Tie-Out
+    description: Auto-match intercompany transactions and surface breaks.
+    owner: Accounting Ops
+    role: reconciliation
+    tags: [intercompany]
+    depends_on: [import_gl]
+    sla_hours: 4
+  - id: bank_reconciliation
+    name: Bank Reconciliation
+    description: Perform bank-to-book reconciliation with evidence links.
+    owner: Treasury
+    role: reconciliation
+    tags: [bank]
+    depends_on: [ingest_bank]
+    sla_hours: 4
+  - id: narrative_pack
+    name: Narrative Pack
+    description: Generate executive-ready narrative with key drivers.
+    owner: CFO Suite
+    role: narrative
+    tags: [reporting]
+    depends_on: [variance_scan, intercompany_tieout, bank_reconciliation]
+    sla_hours: 3
+  - id: close_checklist
+    name: Close Checklist & Sign-off
+    description: Compile checklist, evidence, and publish to auditors.
+    owner: Controller
+    role: planner
+    tags: [reporting, compliance]
+    depends_on: [narrative_pack]
+    sla_hours: 2

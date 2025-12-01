@@ -1,0 +1,97 @@
+Metadata-Version: 2.4
+Name: financial-close-orchestrator
+Version: 0.1.0
+Summary: Agentic system that automates financial close orchestration, reconciliations, and reporting.
+Author: FCO Team
+License: MIT
+Requires-Python: >=3.10
+Description-Content-Type: text/markdown
+Requires-Dist: fastapi>=0.115.0
+Requires-Dist: uvicorn[standard]>=0.24.0
+Requires-Dist: pydantic>=2.6.0
+Requires-Dist: pandas>=2.2.0
+Requires-Dist: numpy>=1.26.0
+Requires-Dist: httpx>=0.27.0
+Requires-Dist: python-dotenv>=1.0.0
+Requires-Dist: rich>=13.7.0
+Requires-Dist: networkx>=3.2.0
+Requires-Dist: pyyaml>=6.0.0
+Provides-Extra: ai
+Requires-Dist: langchain>=0.2.0; extra == "ai"
+Requires-Dist: openai>=1.3.0; extra == "ai"
+
+# Financial Close Orchestrator
+
+An agentic platform that automates the month-end close process by coordinating systems, validating figures, performing reconciliations, and producing a close checklist with audit-ready evidence.
+
+## Highlights
+- **Multi-agent brain**: Planner, Validation, Reconciliation, and Narrative agents collaborate via an event-driven orchestrator.
+- **Connect-anything fabric**: Connector layer abstracts ERPs, bank feeds, HRIS, and BI systems while providing synthetic demo data for juries.
+- **Autonomous close runbook**: Dependency graph aware planner expands reusable playbooks into executable task graphs with guardrails.
+- **AI-native insights**: Agents attach human-readable rationales, variance explanations, and recommended fixes for every exception.
+- **Compliance-first**: Audit trail, policy guard, and evidence locker are produced alongside the checklist.
+
+## Repository Map
+```
+├── app/                  # FastAPI service exposing orchestrations and live status
+│   ├── main.py           # API entrypoint
+│   ├── config.py         # Settings and feature flags
+│   ├── schemas.py        # Pydantic models for API IO
+│   └── services/
+│       ├── agents.py     # Agent implementations
+│       ├── connectors.py # ERP/bank/sub-ledger adapters and demo data
+│       └── orchestrator.py # Service facade that drives scenarios
+├── orchestrator/
+│   ├── engine.py         # Event-driven execution engine
+│   ├── state.py          # Core domain models: tasks, events, artifacts
+│   ├── tasks.py          # Playbook primitives & generators
+│   └── playbooks/
+│       └── month_end_close.yaml # Sample close runbook
+├── docs/
+│   └── architecture.md   # Deep dive for judges
+├── data/
+│   ├── sample_ledgers.csv
+│   └── sample_bank.csv
+├── scripts/
+│   └── run_orchestrator.py # CLI scenario runner
+├── tests/
+│   └── test_engine.py    # Safety rails for orchestration logic
+├── pyproject.toml
+└── README.md
+```
+
+## Quickstart
+1. **Install**
+   ```bash
+   uv venv .venv && uv pip install -r <(uv pip compile pyproject.toml)
+   ```
+   or simply `pip install -e .`
+
+2. **Seed sample data** (already included under `data/`).
+
+3. **Run API**
+   ```bash
+   uvicorn app.main:app --reload
+   ```
+   Open http://localhost:8000/docs for the interactive panel.
+
+4. **Run CLI demo**
+   ```bash
+   python scripts/run_orchestrator.py
+   ```
+   The CLI streams each agent action, risk flag, and final checklist summary.
+
+## Demo Narrative
+1. Planner ingests `month_end_close.yaml`, builds dependency graph, assigns SLAs.
+2. Connectors fetch ledger/bank snapshots and attach evidence artifacts.
+3. Validation agent runs rule packs (flux variances, intercompany, accrual drift) and escalates anomalies.
+4. Reconciliation agent auto-prepares bank and intercompany reconciliations with tick-marks.
+5. Narrative agent produces a controller-ready close pack and pushes to the API/UI layer.
+
+## Next Ideas
+- Plug LLM reasoning (OpenAI, Gemini) via `agents.AgentContext.run_llm_tool()`
+- Add Temporal or Prefect for distributed execution
+- Extend UI with timeline heatmaps and chat-based co-pilot
+- Stream outputs to Slack/Teams with `/close-status` command
+
+Ready to impress the jury: autonomous finance copilots in action.

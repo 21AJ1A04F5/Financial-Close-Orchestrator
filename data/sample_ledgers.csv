@@ -1,0 +1,6 @@
+account,description,current_balance,prior_balance,forecast
+4000,Revenue,125000,122500,126000
+5000,COGS,72000,71000,70500
+6000,OpEx,28000,26500,27000
+7100,Intercompany AR,15000,12000,12500
+8100,Intercompany AP,-14750,-11800,-12300
